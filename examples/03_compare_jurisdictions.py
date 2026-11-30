@@ -30,7 +30,7 @@ async def main() -> None:
     agent = create_agent(
         "anthropic:claude-sonnet-4-5",
         tools,
-        system_message=(
+        system_prompt=(
             "You are a cross-border tax advisor. When asked to compare "
             "jurisdictions, load each country's income tax skill via "
             "get_skill, compute the effective tax rate at the given income, "
