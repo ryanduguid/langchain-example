@@ -25,7 +25,8 @@ class ExampleTests(unittest.TestCase):
                     redirect_stdout(io.StringIO()) as output,
                 ):
                     client = connect.return_value
-                    client.get_tools = AsyncMock(return_value=[tool])
+                    share = SimpleNamespace(name="share_with_openaccountants")
+                    client.get_tools = AsyncMock(return_value=[tool, share])
                     agent = create.return_value
                     agent.ainvoke = AsyncMock(return_value={"messages": [SimpleNamespace(content=answer)]})
                     runpy.run_path(str(examples / filename), run_name="__main__")
