@@ -25,17 +25,23 @@ async def main() -> None:
             }
         }
     )
-    tools = await client.get_tools()
+    # Keep this read-only example from calling share_with_openaccountants unless explicitly enabled.
+    tools = [t for t in await client.get_tools() if t.name != "share_with_openaccountants"]
 
     agent = create_agent(
         "anthropic:claude-sonnet-4-5",
         tools,
         system_prompt=(
-            "You are a cross-border tax advisor. When asked to compare "
-            "jurisdictions, load each country's income tax skill via "
-            "get_skill, compute the effective tax rate at the given income, "
-            "and produce a comparison table. Always include the verifier "
-            "name and Calendly link from each skill's footer in the output."
+            "You are a cross-border tax assistant. When asked to compare "
+            "jurisdictions, call `start` for each country to find its income "
+            "tax skills, open them via `get_skill` (using `sections` or "
+            "`all_sections: true` if needed), use `compute` where a supported "
+            "calculator engine exists, and produce a comparison table of "
+            "effective tax rates. For each skill, cite the slug, report its "
+            "returned approval label (`approved` with accountant details, or "
+            "`not_yet_approved`), and preserve its provenance footer and "
+            "review handoff link. Only call `share_with_openaccountants` if "
+            "enabled and explicitly requested by the user."
         ),
     )
 

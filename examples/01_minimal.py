@@ -27,7 +27,8 @@ async def main() -> None:
         }
     )
 
-    tools = await client.get_tools()
+    # Keep this read-only example from calling share_with_openaccountants unless explicitly enabled.
+    tools = [t for t in await client.get_tools() if t.name != "share_with_openaccountants"]
     print(f"Loaded {len(tools)} tools from OpenAccountants MCP:")
     for tool in tools:
         print(f"  - {tool.name}: {tool.description[:80]}…")
@@ -39,10 +40,13 @@ async def main() -> None:
         tools,
         system_prompt=(
             "You are a tax assistant. When a user asks a tax or accounting "
-            "question, first call `start` to scope the workflow, then "
-            "`get_skill` to load the relevant accountant-verified skill, "
-            "then walk the user through it. Always cite the skill slug and "
-            "the named verifier in the answer."
+            "question, first call `start` to find the relevant skills, then "
+            "`get_skill` to open them (passing `sections` or `all_sections: true` "
+            "if you need parts not inlined), then walk the user through them. "
+            "Cite the skill slug and report its returned approval label "
+            "(`approved` with accountant details, or `not_yet_approved`); never "
+            "invent a reviewer. Only call `share_with_openaccountants` if the "
+            "user explicitly asks."
         ),
     )
 
