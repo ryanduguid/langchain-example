@@ -38,7 +38,7 @@ async def main():
             "url": "https://www.openaccountants.com/api/mcp",
         }
     })
-    tools = [t for t in await client.get_tools() if t.name != "share_with_openaccountants"]
+    tools = [t for t in await client.get_tools() if t.name in {"start", "get_skill"}]
     agent = create_agent("anthropic:claude-sonnet-4-5", tools)
 
     response = await agent.ainvoke({
